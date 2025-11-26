@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -20,8 +20,8 @@ import {
   CheckCircle2
 } from 'lucide-react';
 import { Exercise, Training, RecurringSchedule } from '../App';
-import { format, addDays, subDays, parseISO } from 'date-fns@4.1.0';
-import { fr } from 'date-fns@4.1.0/locale';
+import { format, addDays, subDays, parseISO } from 'date-fns';
+import { fr } from 'date-fns/locale';
 
 interface TrainingPlannerProps {
   exercises: Exercise[];
@@ -31,7 +31,7 @@ interface TrainingPlannerProps {
   onUpdateTrainingTime: (date: string, startTime: string, endTime: string) => void;
 }
 
-const MAX_DURATION = 90; // 1h30 en minutes
+//const MAX_DURATION = 80; // 1h30 en minutes
 
 const CATEGORY_COLORS: Record<string, string> = {
   'Échauffement': 'bg-orange-500',
@@ -63,6 +63,30 @@ export function TrainingPlanner({
       setSelectedExercises([]);
     }
   }, [selectedDate, trainings]);
+
+    // --- NOUVELLE LOGIQUE : CALCUL DYNAMIQUE DE LA DURÉE ---
+    const maxDuration = useMemo(() => {
+        try {
+            if (!startTime || !endTime) return 90; // Sécurité
+
+            const [startHours, startMinutes] = startTime.split(':').map(Number);
+            const [endHours, endMinutes] = endTime.split(':').map(Number);
+
+            if (isNaN(startHours) || isNaN(startMinutes) || isNaN(endHours) || isNaN(endMinutes)) {
+                return 90; // Format invalide
+            }
+
+            const totalStartMinutes = (startHours * 60) + startMinutes;
+            const totalEndMinutes = (endHours * 60) + endMinutes;
+
+            const duration = totalEndMinutes - totalStartMinutes;
+
+            // On retourne la durée si elle est positive, sinon 0
+            return duration > 0 ? duration : 0;
+        } catch (e) {
+            return 90; // En cas d'erreur, on garde 90 par défaut
+        }
+    }, [startTime, endTime]); // Se recalcule à chaque changement d'heure
 
   const getNextTrainingDay = (fromDate: Date): Date | null => {
     if (recurringSchedule.days.length === 0) return null;
@@ -100,12 +124,12 @@ export function TrainingPlanner({
   };
 
   const totalDuration = calculateTotalDuration();
-  const remainingTime = MAX_DURATION - totalDuration;
-  const isOverLimit = totalDuration > MAX_DURATION;
-  const progressPercentage = Math.min((totalDuration / MAX_DURATION) * 100, 100);
+  const remainingTime = maxDuration - totalDuration;
+  const isOverLimit = totalDuration > maxDuration;
+  const progressPercentage = Math.min((totalDuration / maxDuration) * 100, 100);
 
   const canAddExercise = (exercise: Exercise) => {
-    return totalDuration + exercise.duration <= MAX_DURATION;
+    return totalDuration + exercise.duration <= maxDuration;
   };
 
   const toggleExercise = (exerciseId: string) => {
@@ -252,7 +276,7 @@ export function TrainingPlanner({
               <div className="flex items-center gap-2">
                 <Clock className="size-4 text-gray-500" />
                 <span className={isOverLimit ? 'text-red-600' : 'text-green-600'}>
-                  {totalDuration} / {MAX_DURATION} min
+                  {totalDuration} / {maxDuration} min
                 </span>
               </div>
             </div>
@@ -269,7 +293,7 @@ export function TrainingPlanner({
               <Alert variant="destructive">
                 <AlertTriangle className="size-4" />
                 <AlertDescription>
-                  Durée dépassée de {totalDuration - MAX_DURATION} minutes !
+                  Durée dépassée de {totalDuration - maxDuration} minutes !
                 </AlertDescription>
               </Alert>
             )}

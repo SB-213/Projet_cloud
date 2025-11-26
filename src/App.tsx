@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { AttendanceTracker } from './components/AttendanceTracker';
 import { PlayerManagement } from './components/PlayerManagement';
 import { AttendanceStats } from './components/AttendanceStats';
@@ -47,34 +47,94 @@ export interface Exercise {
   category: string;
 }
 
+// ... (tes interfaces)
+
+// --- CLÉS DE SAUVEGARDE ---
+// On définit des noms pour notre sauvegarde
+const STORAGE_KEYS = {
+    players: 'coachAppPlayers',
+    trainings: 'coachAppTrainings',
+    schedule: 'coachAppSchedule',
+    matches: 'coachAppMatches',
+    exercises: 'coachAppExercises',
+};
+
 export default function App() {
-  const [players, setPlayers] = useState<Player[]>([
-    { id: '1', name: 'Thomas Martin', number: 1, position: 'Gardien' },
-    { id: '2', name: 'Lucas Dubois', number: 4, position: 'Défenseur' },
-    { id: '3', name: 'Antoine Bernard', number: 7, position: 'Milieu' },
-    { id: '4', name: 'Pierre Petit', number: 9, position: 'Attaquant' },
-    { id: '5', name: 'Marc Durand', number: 10, position: 'Attaquant' },
-  ]);
+// ...
 
-  const [trainings, setTrainings] = useState<Training[]>([
-    { id: '1', date: '2025-11-08', attendees: ['1', '2', '3', '4'], exercises: [], startTime: '18:00', endTime: '19:30' },
-    { id: '2', date: '2025-11-10', attendees: ['1', '2', '3', '5'], exercises: [], startTime: '18:00', endTime: '19:30' },
-  ]);
+    const [players, setPlayers] = useState<Player[]>(() => {
+        const savedData = localStorage.getItem(STORAGE_KEYS.players);
+        if (savedData) {
+            return JSON.parse(savedData);
+        }
+        // Si rien n'est sauvegardé, on utilise les données par défaut
+        return [
+            { id: '1', name: 'Thomas Martin', number: 1, position: 'Gardien' },
+            { id: '2', name: 'Lucas Dubois', number: 4, position: 'Défenseur' },
+            { id: '3', name: 'Antoine Bernard', number: 7, position: 'Milieu' },
+            { id: '4', name: 'Pierre Petit', number: 9, position: 'Attaquant' },
+            { id: '5', name: 'Marc Durand', number: 10, position: 'Attaquant' },
+        ];
+    });
 
-  const [recurringSchedule, setRecurringSchedule] = useState<RecurringSchedule>({
-    days: [2, 4], // Mardi et Jeudi par défaut
-    startDate: '2025-11-01',
-  });
+    const [trainings, setTrainings] = useState<Training[]>(() => {
+        const savedData = localStorage.getItem(STORAGE_KEYS.trainings);
+        return savedData ? JSON.parse(savedData) : [
+            { id: '1', date: '2025-11-08', attendees: ['1', '2', '3', '4'], exercises: [], startTime: '18:00', endTime: '19:30' },
+            { id: '2', date: '2025-11-10', attendees: ['1', '2', '3', '5'], exercises: [], startTime: '18:00', endTime: '19:30' },
+        ];
+    });
 
-  const [matches, setMatches] = useState<Match[]>([
-    { id: '1', date: '2025-11-16', time: '15:00', opponent: 'FC Lyon', location: 'Stade Municipal', isHome: true },
-  ]);
+    const [recurringSchedule, setRecurringSchedule] = useState<RecurringSchedule>(() => {
+        const savedData = localStorage.getItem(STORAGE_KEYS.schedule);
+        return savedData ? JSON.parse(savedData) : {
+            days: [2, 4], // Mardi et Jeudi par défaut
+            startDate: '2025-11-01',
+        };
+    });
 
-  const [exercises, setExercises] = useState<Exercise[]>([
-    { id: '1', name: 'Échauffement', description: 'Tour de terrain + étirements', duration: 15, category: 'Échauffement' },
-    { id: '2', name: 'Passes courtes', description: 'Exercice de passes en triangle', duration: 20, category: 'Technique' },
-    { id: '3', name: 'Jeu réduit', description: '5 contre 5 sur petit terrain', duration: 25, category: 'Tactique' },
-  ]);
+    const [matches, setMatches] = useState<Match[]>(() => {
+        const savedData = localStorage.getItem(STORAGE_KEYS.matches);
+        return savedData ? JSON.parse(savedData) : [
+            { id: '1', date: '2025-11-16', time: '15:00', opponent: 'FC Lyon', location: 'Stade Municipal', isHome: true },
+        ];
+    });
+
+    const [exercises, setExercises] = useState<Exercise[]>(() => {
+        const savedData = localStorage.getItem(STORAGE_KEYS.exercises);
+        return savedData ? JSON.parse(savedData) : [
+            { id: '1', name: 'Échauffement', description: 'Tour de terrain + étirements', duration: 15, category: 'Échauffement' },
+            { id: '2', name: 'Passes courtes', description: 'Exercice de passes en triangle', duration: 20, category: 'Technique' },
+            { id: '3', name: 'Jeu réduit', description: '5 contre 5 sur petit terrain', duration: 25, category: 'Tactique' },
+        ];
+    });
+
+    // --- AJOUT DES useEffect ---
+    // Ces 'hooks' vont s'exécuter à CHAQUE fois qu'une donnée change,
+    // pour la sauvegarder immédiatement dans le localStorage.
+
+    useEffect(() => {
+        localStorage.setItem(STORAGE_KEYS.players, JSON.stringify(players));
+    }, [players]); // Se déclenche quand 'players' change
+
+    useEffect(() => {
+        localStorage.setItem(STORAGE_KEYS.trainings, JSON.stringify(trainings));
+    }, [trainings]); // Se déclenche quand 'trainings' change
+
+    useEffect(() => {
+        localStorage.setItem(STORAGE_KEYS.schedule, JSON.stringify(recurringSchedule));
+    }, [recurringSchedule]); // Se déclenche quand 'recurringSchedule' change
+
+    useEffect(() => {
+        localStorage.setItem(STORAGE_KEYS.matches, JSON.stringify(matches));
+    }, [matches]); // Se déclenche quand 'matches' change
+
+    useEffect(() => {
+        localStorage.setItem(STORAGE_KEYS.exercises, JSON.stringify(exercises));
+    }, [exercises]); // Se déclenche quand 'exercises' change
+
+
+
 
   const addPlayer = (player: Omit<Player, 'id'>) => {
     const newPlayer = {
@@ -194,15 +254,25 @@ export default function App() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-orange-50 to-amber-50">
       <div className="container mx-auto p-4 md:p-8 max-w-6xl">
-        <div className="mb-8 flex items-center justify-between">
+        <div className="mb-8 flex items-center justify-between gap-6">
           <div className="flex-1">
             <h1 className="text-orange-800 mb-2">Gestion des Entraînements</h1>
             <p className="text-gray-600">Suivez la présence de votre équipe de football</p>
           </div>
-          <div className="flex items-center justify-center w-24 h-24 rounded-lg border-2 border-dashed border-orange-300 bg-white/50 hover:bg-white/80 transition-colors cursor-pointer">
-            <div className="text-center">
-              <div className="text-orange-400 text-xs">Logo du club</div>
+
+            <div>
+                <h2 className="text-5xl font-bold text-orange-700 whitespace-nowrap uppercase">
+                    RACING CLUB LAUSANNE
+                </h2>
             </div>
+
+            <div className="flex items-center justify-center w-24 h-24 rounded-lg border-2 border-orange-300 bg-white/50 p-2">
+                <img
+                    src="https://upload.wikimedia.org/wikipedia/fr/3/3c/Association_Suisse_de_Football_Logo.svg
+"
+                    // Image de secours si le logo ne charge pas
+                    onError={(e) => (e.currentTarget.src = 'https://placehold.co/96x96/fef3c7/f97316?text=RCL')}
+                />
           </div>
         </div>
 

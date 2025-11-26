@@ -7,10 +7,10 @@ import { Calendar } from './ui/calendar';
 import { Badge } from './ui/badge';
 import { Switch } from './ui/switch';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
-import { Trophy, CalendarIcon, Clock, MapPin, Home, Plane, Trash2, Plus } from 'lucide-react';
+import { Trophy, CalendarIcon, Clock, MapPin, Home, Plane, Trash2, Plus, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Match } from '../App';
-import { format, parseISO, isBefore, startOfDay } from 'date-fns@4.1.0';
-import { fr } from 'date-fns@4.1.0/locale';
+import { format, parseISO, isBefore, addDays, subDays } from 'date-fns';
+import { fr } from 'date-fns/locale';
 
 interface MatchManagementProps {
   matches: Match[];
@@ -86,6 +86,27 @@ export function MatchManagement({ matches, onAddMatch, onDeleteMatch }: MatchMan
                 </PopoverContent>
               </Popover>
             </div>
+
+              <div className="flex gap-2">
+                  <Button
+                      variant="outline"
+                      className="flex-1"
+                      type="button" // Important pour ne pas soumettre le formulaire
+                      onClick={() => setDate(subDays(date, 1))}
+                  >
+                      <ChevronLeft className="size-4 mr-1" />
+                      Précédent
+                  </Button>
+                  <Button
+                      variant="outline"
+                      className="flex-1"
+                      type="button" // Important pour ne pas soumettre le formulaire
+                      onClick={() => setDate(addDays(date, 1))}
+                  >
+                      Suivant
+                      <ChevronRight className="size-4 ml-1" />
+                  </Button>
+              </div>
 
             <div className="space-y-2">
               <Label htmlFor="time">Heure</Label>

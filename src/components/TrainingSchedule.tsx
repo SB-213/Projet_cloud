@@ -7,8 +7,8 @@ import { Calendar } from './ui/calendar';
 import { Badge } from './ui/badge';
 import { Save, Calendar as CalendarIcon } from 'lucide-react';
 import { RecurringSchedule, Training } from '../App';
-import { format, addDays, startOfWeek, isSameDay, parseISO } from 'date-fns@4.1.0';
-import { fr } from 'date-fns@4.1.0/locale';
+import { format, addDays, startOfWeek, isSameDay, parseISO } from 'date-fns';
+import { fr } from 'date-fns/locale';
 
 interface TrainingScheduleProps {
   recurringSchedule: RecurringSchedule;

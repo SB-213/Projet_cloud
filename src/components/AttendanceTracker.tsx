@@ -7,8 +7,8 @@ import { Badge } from './ui/badge';
 import { Save, CalendarIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Player, Training, RecurringSchedule } from '../App';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
-import { format, addDays, subDays, startOfWeek, addWeeks } from 'date-fns@4.1.0';
-import { fr } from 'date-fns@4.1.0/locale';
+import { format, addDays, subDays, startOfWeek, addWeeks } from 'date-fns';
+import { fr } from 'date-fns/locale';
 
 interface AttendanceTrackerProps {
   players: Player[];
@@ -79,6 +79,7 @@ export function AttendanceTracker({ players, trainings, recurringSchedule, onSav
   const presentCount = attendees.size;
   const absentCount = players.length - presentCount;
 
+  const isMinMet = presentCount >= 10;
   return (
     <div className="grid gap-6 md:grid-cols-2">
       <Card>
@@ -146,10 +147,24 @@ export function AttendanceTracker({ players, trainings, recurringSchedule, onSav
             )}
           </div>
 
-          <div className="w-full space-y-3 mt-4">
-            <div className="flex justify-between items-center p-4 bg-orange-50 rounded-lg">
-              <span className="text-orange-800">Présents</span>
-              <Badge variant="default" className="bg-orange-600">{presentCount}</Badge>
+            <div className="w-full space-y-3 mt-4">
+                <div
+                    className={`flex justify-between items-center p-4 rounded-lg 
+                ${isMinMet ? 'bg-green-50' : 'bg-orange-50'}`
+                    }
+                >
+              <span
+                  className={isMinMet ? 'text-green-800' : 'text-orange-800'}
+              >
+                Présents
+              </span>
+                    <Badge
+                        variant={isMinMet ? 'default' : 'destructive'}
+                        // Ajout de la classe bg-green-600 quand c'est 'default'
+                        className={isMinMet ? 'bg-green-600' : 'bg-orange-600'}
+                    >
+                        {presentCount}
+                    </Badge>
             </div>
             <div className="flex justify-between items-center p-4 bg-red-50 rounded-lg">
               <span className="text-red-800">Absents</span>
@@ -186,7 +201,7 @@ export function AttendanceTracker({ players, trainings, recurringSchedule, onSav
                     className="flex-1 cursor-pointer flex items-center justify-between"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="flex items-center justify-center w-8 h-8 rounded-full bg-green-600 text-white">
+                      <div className="flex items-center justify-center w-8 h-8 rounded-full bg-orange-600 text-white">
                         {player.number}
                       </div>
                       <div>

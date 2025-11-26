@@ -8,6 +8,16 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { UserPlus, Trash2, Edit } from 'lucide-react';
 import { Player } from '../App';
 import { Badge } from './ui/badge';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+    DialogClose,
+} from './ui/dialog';
 
 interface PlayerManagementProps {
   players: Player[];
@@ -25,10 +35,21 @@ const POSITION_COLORS: Record<string, string> = {
   'Attaquant': 'bg-red-500',
 };
 
-export function PlayerManagement({ players, onAddPlayer, onDeletePlayer }: PlayerManagementProps) {
+export function PlayerManagement({ players, onAddPlayer, onDeletePlayer, onUpdatePlayer }: PlayerManagementProps) {
   const [name, setName] = useState('');
   const [number, setNumber] = useState('');
   const [position, setPosition] = useState('');
+
+    // L'état pour savoir si la fenêtre (Dialog) est ouverte ou fermée
+    const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+    // L'état pour savoir quel joueur on est en train de modifier
+    const [editingPlayer, setEditingPlayer] = useState<Player | null>(null);
+
+    // Les états pour les champs du formulaire de modification
+    const [editName, setEditName] = useState('');
+    const [editNumber, setEditNumber] = useState('');
+    const [editPosition, setEditPosition] = useState('');
+    //
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,6 +65,39 @@ export function PlayerManagement({ players, onAddPlayer, onDeletePlayer }: Playe
     setNumber('');
     setPosition('');
   };
+
+    const handleEditClick = (player: Player) => {
+        // 1. On stocke le joueur qu'on modifie
+        console.log("Edit click !", player);
+
+        setEditingPlayer(player);
+
+        // 2. On pré-remplit les champs du formulaire avec ses infos
+        setEditName(player.name);
+        setEditNumber(player.number.toString());
+        setEditPosition(player.position);
+
+        // 3. On ouvre la fenêtre (Dialog)
+        setIsEditDialogOpen(true);
+    };
+
+    // Appelé quand on clique sur "Enregistrer" dans la fenêtre
+    const handleEditSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!editingPlayer) return; // Sécurité
+
+        // On appelle la fonction de App.tsx pour mettre à jour
+        onUpdatePlayer(editingPlayer.id, {
+            name: editName,
+            number: parseInt(editNumber) || editingPlayer.number,
+            position: editPosition,
+        });
+
+        // On ferme la fenêtre
+        setIsEditDialogOpen(false);
+        setEditingPlayer(null);
+    };
+
 
   return (
     <div className="grid gap-6 md:grid-cols-3">
@@ -138,16 +192,32 @@ export function PlayerManagement({ players, onAddPlayer, onDeletePlayer }: Playe
                           {player.position}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => onDeletePlayer(player.id)}
-                          className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                        >
-                          <Trash2 className="size-4" />
-                        </Button>
-                      </TableCell>
+                        <TableCell className="text-right">
+                            {/* --- BOUTON AJOUTÉ --- */}
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleEditClick(player)}
+                                className="text-orange-600 hover:text-orange-700 hover:bg-orange-50"
+                            >
+                                <Edit className="size-4" />
+                            </Button>
+                            {/* --- FIN DU BOUTON AJOUTÉ --- */}
+
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                    // On ajoute une confirmation
+                                    if (window.confirm(`Es-tu sûr de vouloir supprimer ${player.name} ?`)) {
+                                        onDeletePlayer(player.id);
+                                    }
+                                }}
+                                className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                            >
+                                <Trash2 className="size-4" />
+                            </Button>
+                        </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -156,6 +226,66 @@ export function PlayerManagement({ players, onAddPlayer, onDeletePlayer }: Playe
           )}
         </CardContent>
       </Card>
+
+
+
+        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+            <DialogContent className="sm:max-w-[425px]">
+                <DialogHeader>
+                    <DialogTitle>Modifier le joueur</DialogTitle>
+                    <DialogDescription>
+                        Mettez à jour les informations de {editingPlayer?.name}.
+                    </DialogDescription>
+                </DialogHeader>
+                <form onSubmit={handleEditSubmit} className="space-y-4 pt-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="edit-name">Nom</Label>
+                        <Input
+                            id="edit-name"
+                            value={editName}
+                            onChange={(e) => setEditName(e.target.value)}
+                        />
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label htmlFor="edit-number">Numéro</Label>
+                        <Input
+                            id="edit-number"
+                            type="number"
+                            min="1"
+                            max="99"
+                            value={editNumber}
+                            onChange={(e) => setEditNumber(e.target.value)}
+                        />
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label htmlFor="edit-position">Poste</Label>
+                        <Select value={editPosition} onValueChange={setEditPosition}>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Sélectionner un poste" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {POSITIONS.map((pos) => (
+                                    <SelectItem key={pos} value={pos}>
+                                        {pos}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <DialogFooter>
+                        <DialogClose asChild>
+                            <Button type="button" variant="ghost">Annuler</Button>
+                        </DialogClose>
+                        <Button type="submit" className="bg-orange-600 hover:bg-orange-700">
+                            Enregistrer
+                        </Button>
+                    </DialogFooter>
+                </form>
+            </DialogContent>
+        </Dialog>
     </div>
   );
 }
