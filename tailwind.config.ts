@@ -58,5 +58,14 @@ module.exports = {
             },
         },
     },
+    safelist: [
+        'translate-x-0',
+        '-translate-x-full',
+        'md:translate-x-0',
+        'md:static',
+        'md:hidden',
+        'md:ml-[220px]',
+        'ml-0',
+    ],
     plugins: [require("tailwindcss-animate")],
 }

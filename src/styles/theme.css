@@ -1,0 +1,132 @@
+/* ============================================================
+   DASHBOARD THEME — Racing Club Lausanne
+   Overrides index.css CSS variables for both light & dark mode
+   ============================================================ */
+
+/* ---------- Light mode ---------- */
+:root {
+  --background:        #f8fafc;
+  --foreground:        #0f172a;
+  --card:              #ffffff;
+  --card-foreground:   #0f172a;
+  --popover:           #ffffff;
+  --popover-foreground:#0f172a;
+  --muted:             #f1f5f9;
+  --muted-foreground:  #64748b;
+  --border:            #e2e8f0;
+  --input-background:  #ffffff;
+  --radius:            0.75rem; /* 12px */
+}
+
+/* ---------- Dark mode ---------- */
+.dark {
+  --background:        #0f172a;
+  --foreground:        #f1f5f9;
+  --card:              #1e293b;
+  --card-foreground:   #f1f5f9;
+  --popover:           #1e293b;
+  --popover-foreground:#f1f5f9;
+  --muted:             #1e293b;
+  --muted-foreground:  #94a3b8;
+  --border:            #334155;
+  --input:             #1e293b;
+  --input-background:  #1e293b;
+  --secondary:         #334155;
+  --secondary-foreground: #f1f5f9;
+  --accent:            #334155;
+  --accent-foreground: #f1f5f9;
+  --switch-background: #475569;
+}
+
+/* ---------- Light mode: subtle card shadow ---------- */
+:root .shadow-sm  { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08) !important; }
+:root .shadow-md  { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.10) !important; }
+
+/* ---------- Dark mode: no shadows ---------- */
+.dark .shadow-sm,
+.dark .shadow-md,
+.dark .shadow    { box-shadow: none !important; }
+
+/* ---------- Border colors in dark mode (inputs, selects) ---------- */
+.dark [class*="border-gray-"],
+.dark [class*="border-slate-"] {
+  border-color: #334155;
+}
+
+/* ---------- Dashboard layout ---------- */
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+/* ============================================================
+   SIDEBAR UTILITY CLASSES
+   Force-defined here because Tailwind v4 does not auto-detect
+   them from dynamic JSX ternary expressions in this project.
+   ============================================================ */
+
+/* Positioning */
+.fixed          { position: fixed; }
+.inset-0        { inset: 0; }
+.inset-y-0      { top: 0; bottom: 0; }
+.left-0         { left: 0; }
+
+/* Sidebar width */
+.w-\[220px\]    { width: 220px; }
+
+/* Z-index layers */
+.z-30           { z-index: 30; }
+.z-40           { z-index: 40; }
+
+/* Overlay background */
+.bg-black\/50   { background-color: rgb(0 0 0 / 0.5); }
+
+/* Translate utilities for slide animation */
+.translate-x-0       { --tw-translate-x: 0px;  translate: var(--tw-translate-x) var(--tw-translate-y); }
+.-translate-x-full   { --tw-translate-x: -100%; translate: var(--tw-translate-x) var(--tw-translate-y); }
+
+/* Transition speed & easing */
+.duration-300   { --tw-duration: 300ms; transition-duration: var(--tw-duration); }
+.ease-in-out    { transition-timing-function: ease-in-out; }
+
+/* Desktop (≥768px) overrides */
+@media (min-width: 768px) {
+    .md\:hidden         { display: none; }
+    .md\:static         { position: static; }
+    .md\:inset-auto     { inset: auto; }
+    .md\:translate-x-0  { --tw-translate-x: 0px; translate: var(--tw-translate-x) var(--tw-translate-y); }
+    .md\:z-auto         { z-index: auto; }
+    .md\:shrink-0       { flex-shrink: 0; }
+}
+
+/* ---------- Dark mode: form fields ---------- */
+.dark input:not([type="checkbox"]):not([type="radio"]),
+.dark textarea,
+.dark [cmdk-input] {
+  border-color: #334155 !important;
+  background-color: #1e293b !important;
+  color: #f1f5f9 !important;
+}
+
+.dark [data-radix-select-trigger],
+.dark [role="combobox"] {
+  border-color: #334155 !important;
+  background-color: #1e293b !important;
+  color: #f1f5f9 !important;
+}
+
+/* Main content margin when sidebar is open/closed */
+.ml-0 { margin-left: 0px; }
+@media (min-width: 768px) {
+    .md\:ml-\[220px\] { margin-left: 220px; }
+}
+
+/* ---------- Scrollbar slim & styled ---------- */
+::-webkit-scrollbar          { width: 5px; height: 5px; }
+::-webkit-scrollbar-track    { background: transparent; }
+::-webkit-scrollbar-thumb    { background: #cbd5e1; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+.dark ::-webkit-scrollbar-thumb { background: #334155; }
+.dark ::-webkit-scrollbar-thumb:hover { background: #475569; }
